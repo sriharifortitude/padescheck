@@ -66,3 +66,19 @@ func TestAnchorPlantedBeforeSigning(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+// TestNonAnnotationPlantedBeforeSigning: a font listed in /Annots in the signed revision is
+// still a font: rewriting it changes what the page shows.
+func TestNonAnnotationPlantedBeforeSigning(t *testing.T) {
+	signers(t)
+	f := testpdf.Basic()
+	f.Annots = append(f.Annots, testpdf.Font)
+	f.SignField("Signature1", plain())
+	f.Put(testpdf.Font, "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>")
+	f.Commit(testpdf.Catalog)
+	rep := run(t, f, Options{})
+	_, got := ids(rep)
+	if len(got) == 0 || !has(got[0], "PAD020") {
+		t.Errorf("got %v", got)
+	}
+}

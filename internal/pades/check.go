@@ -354,9 +354,12 @@ func verify(s *Signature, contents, content []byte, opt Options, dss []*x509.Cer
 			s.add("PAD004", High, "the document timestamp stamps other data: its message imprint is not the %s digest of the signed bytes", s.Hash)
 		default:
 			s.Valid = true
-			s.TimeProved = ts.Info.GenTime.UTC().Format(time.RFC3339)
-			// The authority is checked now: a token cannot vouch for its own authority.
+			// The authority is checked now: a token cannot vouch for its own authority. With
+			// trust anchors, an untrusted authority proves no time.
 			s.Chain = chain(ts.Cert, nil, opt, dss, time.Time{}, s, "the timestamp authority's", x509.ExtKeyUsageTimeStamping)
+			if opt.Roots == nil || s.Chain != "not trusted" {
+				s.TimeProved = ts.Info.GenTime.UTC().Format(time.RFC3339)
+			}
 		}
 		return
 	}

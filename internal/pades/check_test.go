@@ -293,6 +293,10 @@ func TestTimestampAuthorityTrust(t *testing.T) {
 			if !strings.HasPrefix(s.Chain, basis) {
 				t.Errorf("signer's chain %q, want %q", s.Chain, basis)
 			}
+			// The document timestamp proves its time only if its authority is trusted.
+			if ts := rep.Signatures[1]; (ts.TimeProved != "") != c.proved {
+				t.Errorf("document timestamp's proved time %q", ts.TimeProved)
+			}
 			// Without trust anchors nothing is checked, and the time is reported as the token gives it.
 			if s := run(t, f, Options{}).Signatures[0]; s.TimeProved == "" || s.Chain != "not checked" {
 				t.Errorf("without --trust: %q, %q", s.TimeProved, s.Chain)

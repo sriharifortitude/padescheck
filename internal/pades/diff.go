@@ -95,6 +95,29 @@ func newDiffer(a, b *pdf.Doc) *differ {
 	return df
 }
 
+// annotationTypes are the annotation subtypes of ISO 32000-2 Table 171. Only a dictionary of
+// one of them counts as an annotation anchor: a font or an XObject listed in /Annots must
+// still be compared as what it is.
+var annotationTypes = map[pdf.Name]bool{
+	"Text": true, "Link": true, "FreeText": true, "Line": true, "Square": true, "Circle": true,
+	"Polygon": true, "PolyLine": true, "Highlight": true, "Underline": true, "Squiggly": true,
+	"StrikeOut": true, "Caret": true, "Stamp": true, "Ink": true, "Popup": true,
+	"FileAttachment": true, "Sound": true, "Movie": true, "Screen": true, "Widget": true,
+	"PrinterMark": true, "TrapNet": true, "Watermark": true, "3D": true, "Redact": true,
+	"Projection": true, "RichMedia": true,
+}
+
+func isAnnotation(d pdf.Dict) bool {
+	t := d.Name("Type")
+	return d != nil && (t == "" || t == "Annot") && annotationTypes[d.Name("Subtype")]
+}
+
+func isSigDict(d pdf.Dict) bool {
+	t := d.Name("Type")
+	_, hasContents := d["Contents"]
+	return d != nil && (t == "" || t == "Sig" || t == "DocTimeStamp") && hasContents
+}
+
 // The parts an object can play, for anchors.
 const (
 	roleRoot = 1 << iota
@@ -117,7 +140,7 @@ func roles(d *pdf.Doc) map[int]int {
 		arr, _ := d.R(p.Dict["Annots"]).(pdf.Array)
 		for _, o := range arr {
 			if r, ok := o.(pdf.Ref); ok {
-				if _, isDict := d.R(r).(pdf.Dict); isDict {
+				if a, _ := d.R(r).(pdf.Dict); isAnnotation(a) {
 					m[r.Num] |= roleAnnot
 				}
 			}
@@ -130,7 +153,7 @@ func roles(d *pdf.Doc) map[int]int {
 		}
 		if f.isSig() {
 			if r, ok := f.value().(pdf.Ref); ok {
-				if _, isDict := d.R(r).(pdf.Dict); isDict {
+				if v, _ := d.R(r).(pdf.Dict); isSigDict(v) {
 					m[r.Num] |= roleSig
 				}
 			}
@@ -368,16 +391,12 @@ func (df *differ) names(x, y pdf.Object) {
 }
 
 func (df *differ) pages() {
-	pa, skippedA := pageTree(df.a)
-	pb, skippedB := pageTree(df.b)
-	before := map[string]bool{}
-	for _, w := range skippedA {
-		before[w] = true
-	}
-	for _, w := range skippedB {
-		if !before[w] {
-			df.add(Other, w)
-		}
+	pa, _ := pageTree(df.a)
+	pb, skipped := pageTree(df.b)
+	// What was not walked was not compared: report it, even if the signed revision had the
+	// same, since a change there would otherwise go unseen.
+	for _, w := range skipped {
+		df.add(Other, w)
 	}
 	byRef := map[int]int{}
 	for i, p := range pa {

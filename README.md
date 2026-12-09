@@ -205,9 +205,9 @@ is not a readable PDF.
     revisions.
 - **Fuzzing** of the PDF reader, the object parser, CMS parsing and verification, and the
   whole check.
-- **Mutation testing:** `scripts/mutate.py` has 49 mutants. Each removes or bends one
+- **Mutation testing:** `scripts/mutate.py` has 51 mutants. Each removes or bends one
   check: byte range, CMS, change categories, anchors, DocMDP, timestamp trust, repairs,
-  output escaping. All 49 are killed. The first run left 7 alive, each a missing test:
+  output escaping. All 51 are killed. The first runs left 7 alive, each a missing test:
   - a range that reaches past `%%EOF` into a readable file;
   - a signed revision whose own `/ByteRange` differs from the final one;
   - a content type other than id-data;
