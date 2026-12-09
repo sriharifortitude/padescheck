@@ -1,0 +1,8 @@
+# Disagreements on the files TestWriteFixtures generates (internal/pades/fixtures_test.go).
+# Each line is FILE#N VERDICT, then why.
+
+# The signed attributes are written out of DER order; the signature was made over their DER
+# encoding. OpenSSL verifies the bytes as they are in the file and rejects it. padescheck
+# accepts a signature that verifies over the DER re-encoding, and reports PAD009 to say that
+# verifiers which use the bytes as sent, OpenSSL among them, will reject it.
+unsorted-attrs.pdf#1 padescheck=valid,openssl=invalid

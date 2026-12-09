@@ -1,0 +1,14 @@
+# padescheck and OpenSSL disagree on these signatures. Each line is FILE#N VERDICT, then why.
+
+# The CMS encapsulates content of its own and does not sign the PDF. Given -content, OpenSSL
+# still verifies the encapsulated content and reports success; padescheck refuses a detached
+# signature that carries content (PAD004), as EU DSS does (PAdESWithEnvelopingCMSTest).
+dss-pades/src/test/resources/validation/pades-enveloping-cms.pdf#1 padescheck=invalid,openssl=valid
+dss-pades/src/test/resources/validation/pades-enveloping-empty-bytes-cms.pdf#1 padescheck=invalid,openssl=valid
+
+# The SignerInfo names RSA with SHA3-224 (or SHA3-256) as its signature algorithm, but the
+# signature was made with SHA-256, its digest algorithm. OpenSSL hashes with the digest
+# algorithm and ignores the hash the signature algorithm names; padescheck, like EU DSS
+# (DSS1420Test, DSS1420Sha224Test), holds the signature to the algorithm it names.
+dss-pades/src/test/resources/validation/dss-1420/PAdES-BpB-att-SHA256-SHA3_224withRSA.pdf#1 padescheck=invalid,openssl=valid
+dss-pades/src/test/resources/validation/dss-1420/PAdES-BpB-att-SHA256-SHA3_256withRSA.pdf#1 padescheck=invalid,openssl=valid

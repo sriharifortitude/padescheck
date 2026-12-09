@@ -1,0 +1,462 @@
+{
+  "source": "esig/dss at 9f3af8f2ca672b8948e0a3ee8687e53adf9f5c33 (LGPL-2.1), the PDFs scripts/fetch_dss.py downloads",
+  "files": {
+    "dss-pades/src/test/resources/validation/51sigs.pdf": {
+      "result": "IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/AD-RB.pdf": {
+      "result": "IV[PAD012,PAD024,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/BadEncodedCMS.pdf": {
+      "result": "Iv[PAD006]",
+      "note": "differs from BadEncodedCMSTest, where DSS finds no signature: padescheck finds the signature and cannot read its certificate (PAD006)"
+    },
+    "dss-pades/src/test/resources/validation/DSS-1443.pdf": {
+      "result": "IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/DSS-1683.pdf": {
+      "result": "IV[PAD011]"
+    },
+    "dss-pades/src/test/resources/validation/DSS-1983.pdf": {
+      "result": "IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/DSS-2025.pdf": {
+      "result": "IV[PAD012]"
+    },
+    "dss-pades/src/test/resources/validation/DSS-2155.pdf": {
+      "result": "IV[PAD012]",
+      "note": "differs from DSS2155Test, which asserts the signing certificate is not identified: padescheck verifies with the certificate the CMS carries"
+    },
+    "dss-pades/src/test/resources/validation/DSS-2199.pdf": {
+      "result": "IV[PAD012,PAD024,PAD025] IV[PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/DSS-2601.pdf": {
+      "result": "IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/DSS-2821.pdf": {
+      "result": "IV[PAD023,PAD024,PAD025] IV[PAD024,PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/DSS-3226.pdf": {
+      "result": "IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/DSS-3298.pdf": {
+      "result": "IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/DSS-3567.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/DSS-3577.pdf": {
+      "result": "IV[PAD012,PAD023,PAD024]",
+      "note": "agrees with DSS3577Test: no modification reported"
+    },
+    "dss-pades/src/test/resources/validation/PAdES-LT.pdf": {
+      "result": "IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/PAdES-LTA.pdf": {
+      "result": "IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/PAdESWithCrossCertificateOCSP.pdf": {
+      "result": "IV[PAD012]"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-BG_BOR-1.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-BG_BOR-2.pdf": {
+      "result": "IV[PAD024,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-DE_SCI-4.pdf": {
+      "result": "IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-FR_CS-5.pdf": {
+      "result": "IV[PAD012,PAD013,PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-HU_MIC-1.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-HU_MIC-3.pdf": {
+      "result": "IV[PAD024,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-HU_NET-2.pdf": {
+      "result": "Iv[PAD006]"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-HU_POL-3.pdf": {
+      "result": "IV[PAD012,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-HU_POL-7.pdf": {
+      "result": "IV[PAD012,PAD025] IV[PAD025] IV[PAD012,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-PK7-2.pdf": {
+      "result": "IV[PAD012]"
+    },
+    "dss-pades/src/test/resources/validation/Signature-P-SK-6.pdf": {
+      "result": "IV[PAD024,PAD025] IV[PAD024,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/TEST2_signed_with_zero_policy_hash.pdf": {
+      "result": "IV[PAD024,PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/Test.signed_Certipost-2048-SHA512.extended-LTA.pdf": {
+      "result": "IV[PAD023,PAD025] IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/TestToSignPDFSHA256_TST_SIG_NOT_FOUND.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/adbe_crl_signed.pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/adbe_ocsp_signed.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/belgian_pki_multiple_ocsps.pdf": {
+      "result": "IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/belgian_pki_multiple_ocsps_lt.pdf": {
+      "result": "IV[PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/doc-firmado-LT.pdf": {
+      "result": "IV[PAD012,PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/doc-firmado-T.pdf": {
+      "result": "IV[PAD012]"
+    },
+    "dss-pades/src/test/resources/validation/doc-firmado.pdf": {
+      "result": "IV[PAD012,PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-1188/Test.pdf": {
+      "result": "IV[PAD011]"
+    },
+    "dss-pades/src/test/resources/validation/dss-1376/DSS1376-rev_n-1.pdf": {
+      "result": "IV[PAD023]"
+    },
+    "dss-pades/src/test/resources/validation/dss-1376/DSS1376-rev_n-2.pdf": {
+      "result": "IV[PAD023]"
+    },
+    "dss-pades/src/test/resources/validation/dss-1376/DSS1376-rev_n-3.pdf": {
+      "result": "IV[PAD023]"
+    },
+    "dss-pades/src/test/resources/validation/dss-1376/DSS1376-rev_n-4.pdf": {
+      "result": "IV[PAD023]"
+    },
+    "dss-pades/src/test/resources/validation/dss-1376/DSS1376-rev_n-5.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-1376/DSS1376-rev_n.pdf": {
+      "result": "IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-1420/PAdES-BpB-att-SHA256-SHA3_224withRSA.pdf": {
+      "result": "Iv[PAD004,PAD012]",
+      "note": "agrees with DSS1420Sha224Test: the signature algorithm names SHA3-224 but the signature was made with SHA-256"
+    },
+    "dss-pades/src/test/resources/validation/dss-1420/PAdES-BpB-att-SHA256-SHA3_256withRSA.pdf": {
+      "result": "Iv[PAD004,PAD012]"
+    },
+    "dss-pades/src/test/resources/validation/dss-1696/Test.signed_Certipost-2048-SHA512.extended.extended-2019-07-02.pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-1696/Test.signed_Certipost-2048-SHA512.extended.extended-LTA-2019-07-02(DSS).pdf": {
+      "result": "IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-1696/Test.signed_Certipost-2048-SHA512.extended.extended-LTA-dss-5.4.pdf": {
+      "result": "IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-1696/Test.signed_Certipost-2048-SHA512.extended.pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-1959/pades-revoc-removed-from-dss-dict.pdf": {
+      "result": "IV[PAD023,PAD025] IV[PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-1959/pades-tst-with-orphan-refs.pdf": {
+      "result": "IV[PAD012,PAD025] IV[PAD025] IV[PAD012,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-2058/dss-2058-LTA-test.pdf": {
+      "result": "IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-2058/dss-2058-QC-LTA-test.pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-2236/annotation-and-visible-change.pdf": {
+      "result": "IV[PAD021,PAD022,PAD023,PAD024,PAD025] IV[PAD025,PAD027] IV",
+      "note": "agrees with AnnotationAndVisualChangeTest: changes after the first signature, none after the last"
+    },
+    "dss-pades/src/test/resources/validation/dss-2236/hide.pdf": {
+      "result": "IV[PAD020]",
+      "document": "PAD031",
+      "note": "agrees with DSS2236HideTest: a shadow 'hide' attack changes what the page shows (PAD020)"
+    },
+    "dss-pades/src/test/resources/validation/dss-2236/replace.pdf": {
+      "result": "IV[PAD012,PAD021]",
+      "note": "agrees with DSS2236ReplaceTest: a shadow 'replace' attack; padescheck reports a widget outside the form (PAD021)"
+    },
+    "dss-pades/src/test/resources/validation/dss-2554/certified-changes-permitted.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-2554/certified-no-change-permitted.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-2554/fieldmdp-exclude-signed.pdf": {
+      "result": "IV[PAD024,PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/dss-2554/fieldmdp-exclude.pdf": {
+      "result": "",
+      "document": "PAD032"
+    },
+    "dss-pades/src/test/resources/validation/dss-2554/fieldmdp-include.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/dss-818/Signature-P-DE_CRY-2 (HASH_FAILURE).pdf": {
+      "result": "IV[PAD013]"
+    },
+    "dss-pades/src/test/resources/validation/dss-818/Signature-P-IT_ADO-1 (HASH_FAILURE) (ECDSA).pdf": {
+      "result": "IV[PAD013]"
+    },
+    "dss-pades/src/test/resources/validation/dss-818/Signature-P-SK-1 (HASH_FAILURE).pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV",
+      "document": "PAD031"
+    },
+    "dss-pades/src/test/resources/validation/dss-PLAIN-ECDSA/TeleSec_PKS_eIDAS_QES_CA_1-baseline-b.pdf": {
+      "result": "Iv[PAD006]",
+      "note": "differs from DSS, which validates it: the certificate uses a Brainpool curve, which Go does not read (PAD006)"
+    },
+    "dss-pades/src/test/resources/validation/encrypted.pdf": {
+      "result": "IV",
+      "document": "PAD033",
+      "note": "DSS1538Test asserts the byte range is valid, as padescheck finds; the file is encrypted, which padescheck reports (PAD033) and does not decrypt"
+    },
+    "dss-pades/src/test/resources/validation/evidence-record/PAdES_with_er.pdf": {
+      "result": "IV[PAD013]"
+    },
+    "dss-pades/src/test/resources/validation/evidence-record/Signature-P-B-7da49953-d837-4f0b-8f38-aa5aa4181e3c.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/evidence-record/Signature-P-LT-ef971596-8f2e-407d-a413-aae9cb9b8e4a.pdf": {
+      "result": "IV[PAD025] IV[PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/hello_signed_INCSAVE_signed.pdf": {
+      "result": "IV[PAD012,PAD025] IV[PAD012]"
+    },
+    "dss-pades/src/test/resources/validation/hello_signed_INCSAVE_signed_EDITED.pdf": {
+      "result": "IV[PAD012,PAD025] iv[PAD002,PAD004,PAD012,PAD025]",
+      "note": "agrees with DSS917CorruptedTest: one signature valid, the other broken"
+    },
+    "dss-pades/src/test/resources/validation/lt-short.pdf": {
+      "result": "IV[PAD023,PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/malformed-pades.pdf": {
+      "result": "Iv[PAD004]"
+    },
+    "dss-pades/src/test/resources/validation/malformed-rsa-digestinfo.pdf": {
+      "result": "Iv[PAD004]",
+      "note": "agrees with PAdESMalformedRSAStrictDigestInfoTest: the RSA DigestInfo is malformed, the signature is invalid"
+    },
+    "dss-pades/src/test/resources/validation/modified_after_signature.pdf": {
+      "result": "IV[PAD012,PAD020,PAD022,PAD024]"
+    },
+    "dss-pades/src/test/resources/validation/muestra-firmado-firmado.pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-5-signatures-and-1-document-timestamp.pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV[PAD025] IV",
+      "document": "PAD031"
+    },
+    "dss-pades/src/test/resources/validation/pades-alter-signature-appearance-modify-stream.pdf": {
+      "result": "IV[PAD024,PAD025] IV[PAD021,PAD024]",
+      "note": "PAdESAlterSignatureAppearanceModifyStreamTest: padescheck reports the second signature's appearance change as one no signing workflow makes (PAD021)"
+    },
+    "dss-pades/src/test/resources/validation/pades-alter-signature-appearance-new-stream.pdf": {
+      "result": "IV[PAD024,PAD025] IV[PAD021,PAD024]",
+      "note": "as pades-alter-signature-appearance-modify-stream.pdf, with a new appearance stream (PAD021)"
+    },
+    "dss-pades/src/test/resources/validation/pades-bes-no-certificates.pdf": {
+      "result": "Iv[PAD014]",
+      "note": "agrees with PAdESBESNoCertificatesValidationTest: the CMS does not carry the signer's certificate, so the signature cannot be verified (PAD014)"
+    },
+    "dss-pades/src/test/resources/validation/pades-bes.pdf": {
+      "result": "IV[PAD013]"
+    },
+    "dss-pades/src/test/resources/validation/pades-enveloping-cms.pdf": {
+      "result": "Iv[PAD004]",
+      "note": "agrees with PAdESWithEnvelopingCMSTest: a detached signature that encapsulates content (PAD004); OpenSSL differs, see scripts/openssl-known.txt"
+    },
+    "dss-pades/src/test/resources/validation/pades-enveloping-empty-bytes-cms.pdf": {
+      "result": "Iv[PAD004,PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/pades-enveloping-other-pdf.pdf": {
+      "result": "IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-epes.pdf": {
+      "result": "IV[PAD013]"
+    },
+    "dss-pades/src/test/resources/validation/pades-level-b-sig-policy-invalid-digest-algo.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-lt-extended-abde.pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-lt-extended-dss.pdf": {
+      "result": "IV[PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-lta-copied-doctst.pdf": {
+      "result": "IV[PAD025] Iv[PAD004]",
+      "note": "agrees with PAdESLevelLTAWithCopiedDocTstTest: the copied document timestamp does not stamp this file (PAD004)"
+    },
+    "dss-pades/src/test/resources/validation/pades-ltv-from-epes.pdf": {
+      "result": "IV[PAD013,PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-ltv-with-reason.pdf": {
+      "result": "IV[PAD013,PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-ltv.pdf": {
+      "result": "IV[PAD013,PAD025] IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-multiple-pages-annots-overlap.pdf": {
+      "result": "IV[PAD025] IV[PAD011,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-not-epes.pdf": {
+      "result": "IV[PAD013]"
+    },
+    "dss-pades/src/test/resources/validation/pades-ocsp-archiveCutOff-invalid.pdf": {
+      "result": "IV[PAD024,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-ocsp-sign-cert.pdf": {
+      "result": "IV[PAD024,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-same-border-annotations.pdf": {
+      "result": "IV[PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/pades-signed-annot-added.pdf": {
+      "result": "IV[PAD022,PAD024]",
+      "note": "agrees with PAdESLevelBWithAnnotAddedTest: an annotation added after signing (PAD022)"
+    },
+    "dss-pades/src/test/resources/validation/pades-signed-filled-form.pdf": {
+      "result": "IV[PAD023,PAD024]",
+      "note": "agrees with PAdESLevelBWithFilledFormTest: filling in the form is not reported as a modification"
+    },
+    "dss-pades/src/test/resources/validation/pades-spoofing-replaced-reason.pdf": {
+      "result": "IV[PAD007,PAD023]",
+      "note": "agrees with PAdESSpoofingAttackReplacementTest: the signature dictionary was rewritten after signing (PAD007, /Reason)"
+    },
+    "dss-pades/src/test/resources/validation/pades-t-duplicated-doctst.pdf": {
+      "result": "IV[PAD025] IV[PAD025] Iv[PAD004]"
+    },
+    "dss-pades/src/test/resources/validation/pades-t-duplicated-sigtst.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-t-level-extended.pdf": {
+      "result": "IV[PAD024,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-tst-with-null-type.pdf": {
+      "result": "IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-tst-with-sig-type.pdf": {
+      "result": "IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades-two-sig-copied-tst.pdf": {
+      "result": "IV[PAD025] IV[PAD010]",
+      "note": "agrees with PAdESTwoSigWithCopiedTstTest: the copied signature timestamp does not stamp this signature (PAD010)"
+    },
+    "dss-pades/src/test/resources/validation/pades-unsupported-signature-algorithm.pdf": {
+      "result": "Iv[PAD006]"
+    },
+    "dss-pades/src/test/resources/validation/pades3_Baseline_B.pdf": {
+      "result": "IV[PAD023,PAD025] IV[PAD023,PAD025] IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pades_infinite_loop.pdf": {
+      "result": "iv[PAD001]",
+      "document": "PAD031"
+    },
+    "dss-pades/src/test/resources/validation/pades_opposite_infinite_loop.pdf": {
+      "result": "",
+      "document": "PAD031,PAD032"
+    },
+    "dss-pades/src/test/resources/validation/pades_with_orphan_ocsp_cert_refs.pdf": {
+      "result": "IV[PAD012,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pdf-byterange-overlap.pdf": {
+      "result": "IV[PAD025] iv[PAD002,PAD004]",
+      "note": "agrees with DSS2451Test: the first signature holds, the second's byte range is not its /Contents"
+    },
+    "dss-pades/src/test/resources/validation/pdf-double-signer-info.pdf": {
+      "result": "IV[PAD012,PAD013]"
+    },
+    "dss-pades/src/test/resources/validation/pdf-eof.pdf": {
+      "result": "iv[PAD001]",
+      "note": "agrees with PAdESWithEofSignatureTest: the byte range is unusable (PAD001)"
+    },
+    "dss-pades/src/test/resources/validation/pdf-removed-pages.pdf": {
+      "result": "IV[PAD012,PAD020,PAD023]",
+      "note": "agrees with PAdESWithRemovedPagesTest: pages removed after signing (PAD020)"
+    },
+    "dss-pades/src/test/resources/validation/pdf-self-issued-ocsp.pdf": {
+      "result": "IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pdf-signed-added-page.pdf": {
+      "result": "IV[PAD020,PAD023]",
+      "note": "agrees with PAdESWithAddedPageTest: a page added after signing (PAD020)"
+    },
+    "dss-pades/src/test/resources/validation/pdf-signed-corrupted.pdf": {
+      "result": "iv[PAD001]",
+      "document": "PAD031",
+      "note": "agrees with PAdESSimpleCorruptedTest: the signature cannot be checked (PAD001)"
+    },
+    "dss-pades/src/test/resources/validation/pdf-signed-original.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/pdf-signed-out-of-byteRange.pdf": {
+      "result": "iv[PAD001]",
+      "note": "agrees with PAdESOutOfByteRangeTest: the byte range reaches past the file (PAD001)"
+    },
+    "dss-pades/src/test/resources/validation/pdf-spoofing-attack.pdf": {
+      "result": "iV[PAD002,PAD021,PAD024,PAD025]",
+      "note": "agrees with PAdESWithSpoofingAttackTest: the byte range does not leave out this signature's /Contents (PAD002)"
+    },
+    "dss-pades/src/test/resources/validation/pdf-structtreeroot-changes.pdf": {
+      "result": "IV[PAD024,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/pdf-with-empty-sig.pdf": {
+      "result": "Iv[PAD005]"
+    },
+    "dss-pades/src/test/resources/validation/pdf-with-eof-cr.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/pdf-with-two-empty-sigs.pdf": {
+      "result": "Iv[PAD005,PAD025] Iv[PAD005]"
+    },
+    "dss-pades/src/test/resources/validation/pdf-with-vri-timestamp.pdf": {
+      "result": "IV[PAD024,PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/pkcs7-no-message-digest.pdf": {
+      "result": "IV[PAD011]"
+    },
+    "dss-pades/src/test/resources/validation/pkcs7.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/pkcs7_sha1.pdf": {
+      "result": "IV[PAD011,PAD024,PAD025] IV[PAD011]"
+    },
+    "dss-pades/src/test/resources/validation/retrieved-modified_after_signature.pdf": {
+      "result": "",
+      "document": "PAD032"
+    },
+    "dss-pades/src/test/resources/validation/self-issued-qesig.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/signature-referenced-from-multiple-fields.pdf": {
+      "result": "IV"
+    },
+    "dss-pades/src/test/resources/validation/siwa.pdf": {
+      "result": "iV[PAD002,PAD012]",
+      "note": "agrees with SIWATest: signature wrapping, the byte range gap is not /Contents (PAD002)"
+    },
+    "dss-pades/src/test/resources/validation/test-with-vri.pdf": {
+      "result": "IV[PAD023,PAD024,PAD025]"
+    },
+    "dss-pades/src/test/resources/validation/timestamped-fields.pdf": {
+      "result": "IV[PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/timestamped_and_signed.pdf": {
+      "result": "IV[PAD023,PAD025] IV"
+    },
+    "dss-pades/src/test/resources/validation/wrong-digest-algo.pdf": {
+      "result": "Iv[PAD006,PAD025] IV[PAD025] IV[PAD025] IV"
+    }
+  }
+}
