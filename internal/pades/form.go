@@ -1,6 +1,8 @@
 package pades
 
 import (
+	"fmt"
+
 	"github.com/sriharifortitude/padescheck/internal/pdf"
 )
 
@@ -159,20 +161,35 @@ var inheritable = []pdf.Name{"Resources", "MediaBox", "CropBox", "Rotate"}
 
 // pages returns the document's pages in order.
 func pages(d *pdf.Doc) []page {
+	out, _ := pageTree(d)
+	return out
+}
+
+// pageTree returns the document's pages in order, and what of the page tree it did not
+// follow: nodes past the depth or page limit, and nodes it had already met. A viewer may show
+// those, so a comparison that skips them must say so.
+func pageTree(d *pdf.Doc) ([]page, []string) {
 	cat, err := d.Catalog()
 	if err != nil {
-		return nil
+		return nil, nil
 	}
 	var out []page
+	var skipped []string
 	seen := map[int]bool{}
 	var walk func(o pdf.Object, inh pdf.Dict, depth int)
 	walk = func(o pdf.Object, inh pdf.Dict, depth int) {
 		if depth > 64 || len(out) >= maxPages {
+			if len(skipped) < 10 {
+				skipped = append(skipped, fmt.Sprintf("the page tree goes deeper than 64 levels or past %d pages; the rest was not compared", maxPages))
+			}
 			return
 		}
 		ref, isRef := o.(pdf.Ref)
 		if isRef {
 			if seen[ref.Num] {
+				if len(skipped) < 10 {
+					skipped = append(skipped, fmt.Sprintf("object %v appears more than once in the page tree", ref))
+				}
 				return
 			}
 			seen[ref.Num] = true
@@ -200,5 +217,5 @@ func pages(d *pdf.Doc) []page {
 		out = append(out, page{Ref: ref, Dict: dict, Inherited: cur})
 	}
 	walk(cat["Pages"], pdf.Dict{}, 0)
-	return out
+	return out, skipped
 }

@@ -9,6 +9,7 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -354,7 +355,8 @@ func verify(s *Signature, contents, content []byte, opt Options, dss []*x509.Cer
 		default:
 			s.Valid = true
 			s.TimeProved = ts.Info.GenTime.UTC().Format(time.RFC3339)
-			s.Chain = chain(ts.Cert, nil, opt, dss, ts.Info.GenTime, s, "the timestamp authority's")
+			// The authority is checked now: a token cannot vouch for its own authority.
+			s.Chain = chain(ts.Cert, nil, opt, dss, time.Time{}, s, "the timestamp authority's", x509.ExtKeyUsageTimeStamping)
 		}
 		return
 	}
@@ -459,6 +461,14 @@ func verify(s *Signature, contents, content []byte, opt Options, dss []*x509.Cer
 			case !ts.ImprintOK:
 				s.add("PAD010", High, "the signature timestamp stamps something else: its imprint is not the digest of this signature value")
 			default:
+				// With trust anchors, a timestamp proves its time only if its authority chains to
+				// one as a timestamping authority: anyone can make a token that verifies.
+				if opt.Roots != nil {
+					if err := verifyChain(ts.Cert, extra, opt, dss, time.Now(), x509.ExtKeyUsageTimeStamping); err != nil {
+						s.add("PAD040", High, "the signature timestamp's authority is not a trusted timestamping authority (%v); its time is not used", err)
+						continue
+					}
+				}
 				if at.IsZero() || ts.Info.GenTime.Before(at) {
 					at = ts.Info.GenTime
 				}
@@ -468,12 +478,10 @@ func verify(s *Signature, contents, content []byte, opt Options, dss []*x509.Cer
 			if !at.IsZero() {
 				s.TimeProved = at.UTC().Format(time.RFC3339)
 			}
-			when := at
-			if when.IsZero() {
-				when, _ = si.SigningTime()
-			}
+			// Without a proved time the chain is checked now: the claimed signing time is the
+			// signer's word, and would let an expired certificate pass.
 			certs, _ := sd.Certificates()
-			s.Chain = chain(v.Cert, append(certs, extra...), opt, dss, when, s, "the signer's")
+			s.Chain = chain(v.Cert, append(certs, extra...), opt, dss, at, s, "the signer's", x509.ExtKeyUsageAny)
 		}
 	}
 	s.Valid = allValid
@@ -504,35 +512,42 @@ func describeCert(s *Signature, c *x509.Certificate) {
 	s.Issuer = c.Issuer.String()
 }
 
-// chain checks that cert chains to opt.Roots at time at (the proved time, else the claimed
-// one, else now). It returns how it went, for the report.
-func chain(cert *x509.Certificate, inter []*x509.Certificate, opt Options, dss []*x509.Certificate, at time.Time, s *Signature, whose string) string {
+// chain checks that cert chains to opt.Roots at time at, a proved time, or now if at is zero.
+// It returns how it went, for the report.
+func chain(cert *x509.Certificate, inter []*x509.Certificate, opt Options, dss []*x509.Certificate, at time.Time, s *Signature, whose string, eku x509.ExtKeyUsage) string {
 	if opt.Roots == nil || cert == nil {
 		return "not checked"
 	}
-	pool := x509.NewCertPool()
-	for _, c := range inter {
-		pool.AddCert(c)
-	}
-	for _, c := range dss {
-		pool.AddCert(c)
-	}
-	for _, c := range opt.Intermediates {
-		pool.AddCert(c)
-	}
 	basis := "the proved time"
-	if s.TimeProved == "" {
-		basis = "the claimed signing time"
-	}
 	if at.IsZero() {
 		at, basis = time.Now(), "the current time"
 	}
-	_, err := cert.Verify(x509.VerifyOptions{Roots: opt.Roots, Intermediates: pool, CurrentTime: at, KeyUsages: []x509.ExtKeyUsage{x509.ExtKeyUsageAny}})
-	if err != nil {
+	if err := verifyChain(cert, inter, opt, dss, at, eku); err != nil {
 		s.add("PAD040", High, "%s certificate does not chain to a trust anchor at %s (%s): %v", whose, basis, at.UTC().Format(time.RFC3339), err)
 		return "not trusted"
 	}
 	return "trusted at " + basis + " (revocation not checked)"
+}
+
+// verifyChain checks that cert chains to opt.Roots at time at, for the extended key usage
+// eku, with inter, the document's /DSS certificates and opt.Intermediates to build it from.
+func verifyChain(cert *x509.Certificate, inter []*x509.Certificate, opt Options, dss []*x509.Certificate, at time.Time, eku x509.ExtKeyUsage) error {
+	if cert == nil {
+		return errors.New("no certificate")
+	}
+	// Go lets a certificate without the extension serve any usage; RFC 3161 2.3 requires a
+	// timestamping authority's to name id-kp-timeStamping.
+	if eku == x509.ExtKeyUsageTimeStamping && !slices.Contains(cert.ExtKeyUsage, eku) {
+		return errors.New("the certificate does not have the timestamping extended key usage")
+	}
+	pool := x509.NewCertPool()
+	for _, list := range [][]*x509.Certificate{inter, dss, opt.Intermediates} {
+		for _, c := range list {
+			pool.AddCert(c)
+		}
+	}
+	_, err := cert.Verify(x509.VerifyOptions{Roots: opt.Roots, Intermediates: pool, CurrentTime: at, KeyUsages: []x509.ExtKeyUsage{eku}})
+	return err
 }
 
 // dssCerts returns the certificates in the document's /DSS, which can complete chains.

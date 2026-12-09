@@ -234,7 +234,8 @@ func TestChain(t *testing.T) {
 	f.SignField("Signature1", testpdf.Sig{Signer: keys.signer, CMS: testpdf.CMS{SigningTime: true}, SubFilter: "adbe.pkcs7.detached"})
 	rep := run(t, f, Options{Roots: roots})
 	expect(t, rep, nil, []bool{true}, nil)
-	if c := rep.Signatures[0].Chain; !strings.HasPrefix(c, "trusted at the claimed signing time") {
+	// The signing time is only claimed: the chain is checked now.
+	if c := rep.Signatures[0].Chain; !strings.HasPrefix(c, "trusted at the current time") {
 		t.Errorf("chain %q", c)
 	}
 
@@ -251,4 +252,64 @@ func TestEncrypted(t *testing.T) {
 	f.TrailerExtra = "/Encrypt 20 0 R /ID [<01> <01>]"
 	f.SignField("Signature1", plain())
 	expect(t, run(t, f, Options{}), []string{"PAD033"}, []bool{true}, nil)
+}
+
+// TestTimestampAuthorityTrust: with trust anchors, a timestamp proves its time only if its
+// authority chains to one with the timestamping key usage. Anyone can make a token that
+// verifies, and a proved time is what the signer's chain is checked at.
+func TestTimestampAuthorityTrust(t *testing.T) {
+	signers(t)
+	rogue, err := testpdf.NewSigner("ecdsa", "Rogue TSA", nil, false, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots := x509.NewCertPool()
+	roots.AddCert(keys.ca.Cert)
+	cases := []struct {
+		name   string
+		tsa    *testpdf.Signer
+		proved bool
+		want   []string
+	}{
+		{"trusted timestamping authority", keys.tsa, true, nil},
+		{"self-made authority", rogue, false, []string{"PAD040"}},
+		{"trusted, but not for timestamping", keys.other, false, []string{"PAD040"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			f := testpdf.Basic()
+			f.SignField("Signature1", testpdf.Sig{Signer: keys.signer, CMS: testpdf.CMS{Timestamp: c.tsa}})
+			f.SignField("Timestamp1", testpdf.Sig{Signer: c.tsa, Timestamp: true})
+			rep := run(t, f, Options{Roots: roots})
+			expect(t, rep, nil, []bool{true, true}, append(append([]string{}, c.want...), "PAD025"), c.want)
+			s := rep.Signatures[0]
+			if (s.TimeProved != "") != c.proved {
+				t.Errorf("proved time %q", s.TimeProved)
+			}
+			basis := "trusted at the current time"
+			if c.proved {
+				basis = "trusted at the proved time"
+			}
+			if !strings.HasPrefix(s.Chain, basis) {
+				t.Errorf("signer's chain %q, want %q", s.Chain, basis)
+			}
+			// Without trust anchors nothing is checked, and the time is reported as the token gives it.
+			if s := run(t, f, Options{}).Signatures[0]; s.TimeProved == "" || s.Chain != "not checked" {
+				t.Errorf("without --trust: %q, %q", s.TimeProved, s.Chain)
+			}
+		})
+	}
+}
+
+func TestPageListedTwice(t *testing.T) {
+	signers(t)
+	f := testpdf.Basic()
+	f.SignField("Signature1", plain())
+	f.Put(testpdf.Pages, "<< /Type /Pages /Kids [3 0 R 3 0 R] /Count 2 >>")
+	f.Commit(testpdf.Catalog)
+	rep := run(t, f, Options{})
+	_, got := ids(rep)
+	if len(got) != 1 || !has(got[0], "PAD021") {
+		t.Errorf("got %v\n%s", got, dump(rep))
+	}
 }

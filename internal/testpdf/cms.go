@@ -84,7 +84,7 @@ func NewSigner(kind, name string, parent *Signer, ca, tsa bool) (*Signer, error)
 		SerialNumber:          big.NewInt(100 + serial.Add(1)),
 		Subject:               pkix.Name{CommonName: name, Organization: []string{"padescheck tests"}},
 		NotBefore:             Epoch.AddDate(-1, 0, 0),
-		NotAfter:              Epoch.AddDate(2, 0, 0),
+		NotAfter:              Epoch.AddDate(80, 0, 0), // chains are checked now, not at Epoch
 		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageContentCommitment,
 		BasicConstraintsValid: true,
 	}

@@ -32,18 +32,20 @@ go install github.com/sriharifortitude/padescheck/cmd/padescheck@latest
 The files below are in `testdata/examples`. They were made by the test generator
 (`internal/testpdf`) with test keys; CI checks that each example prints what is shown.
 
-A signature with a signature timestamp, then a document timestamp. With `--trust`, chains
-are checked at the time the timestamp proves:
+A signature with a signature timestamp, then a document timestamp. With `--trust`, the
+signer's chain is checked at the time the timestamp proves. A timestamp proves a time only
+if its authority chains to a trust anchor with the timestamping key usage, checked now:
+anyone can make a token that verifies.
 
 ```
 $ padescheck --trust ca.pem signed.pdf
-signed.pdf: 12220 bytes, 3 cross-reference section(s), 2 signature(s)
+signed.pdf: 12223 bytes, 3 cross-reference section(s), 2 signature(s)
 
 signature 1, field "Approval"
   format     ETSI.CAdES.detached, SHA-256
   signer     CN=Alice Signer,O=padescheck tests
   issuer     CN=Test CA,O=padescheck tests
-  covers     bytes 0 to 7486 of 12220
+  covers     bytes 0 to 7488 of 12223
   result     byte range intact, signature valid
   claimed    D:20260115100000Z
   timestamp  2026-01-15T11:00:00Z
@@ -58,7 +60,7 @@ document timestamp 2, field "Archive"
   covers     the whole file
   result     byte range intact, signature valid
   timestamp  2026-01-15T11:00:00Z
-  chain      trusted at the proved time (revocation not checked)
+  chain      trusted at the current time (revocation not checked)
 ```
 
 A shadow attack in the style of the hide-and-replace variant. The signed revision already
@@ -67,13 +69,13 @@ the page at it. The signature still verifies, and that is the point:
 
 ```
 $ padescheck shadow.pdf
-shadow.pdf: 7893 bytes, 4 cross-reference section(s), 1 signature(s)
+shadow.pdf: 7897 bytes, 4 cross-reference section(s), 1 signature(s)
 
 signature 1, field "Approval"
   format     ETSI.CAdES.detached, SHA-256
   signer     CN=Alice Signer,O=padescheck tests
   issuer     CN=Test CA,O=padescheck tests
-  covers     bytes 0 to 7654 of 7893
+  covers     bytes 0 to 7657 of 7897
   result     byte range intact, signature valid
   timestamp  2026-01-15T11:00:00Z
   chain      not checked
@@ -86,13 +88,13 @@ an annotation and rewrites the signature's `/Reason`:
 
 ```
 $ padescheck --changes certified-then-changed.pdf
-certified-then-changed.pdf: 14431 bytes, 3 cross-reference section(s), 1 signature(s)
+certified-then-changed.pdf: 14434 bytes, 3 cross-reference section(s), 1 signature(s)
 
 signature 1, field "Certification", certification (DocMDP level 2)
   format     ETSI.CAdES.detached, SHA-256
   signer     CN=Alice Signer,O=padescheck tests
   issuer     CN=Test CA,O=padescheck tests
-  covers     bytes 0 to 7588 of 14431
+  covers     bytes 0 to 7590 of 14434
   result     byte range intact, signature valid
   timestamp  2026-01-15T11:00:00Z
   chain      not checked
@@ -144,7 +146,7 @@ is not a readable PDF.
 | PAD031 | medium | Reading the file needed repairs (listed). |
 | PAD032 | info | No signatures. |
 | PAD033 | medium | The file is encrypted, and padescheck does not decrypt it. |
-| PAD040 | high | With `--trust`: the certificate does not chain to a trust anchor at the proved, claimed or current time. |
+| PAD040 | high | With `--trust`: the signer's certificate does not chain to a trust anchor at the proved time (or now, without one), or a timestamp authority is not trusted for timestamping now. |
 
 ## What is tested
 
@@ -181,7 +183,13 @@ is not a readable PDF.
   - a signature dictionary rewritten; a signature field removed; a file rewritten rather
     than appended to;
   - DocMDP levels 1, 2 and 3 against form filling, annotations and timestamps, and
-    certification after another signature.
+    certification after another signature;
+  - a rewritten content stream or font that a later revision also lists as an
+    annotation, or as a signature field's value, so as to pass as an object compared by
+    number alone; a page listed twice in the page tree;
+  - timestamps from a self-made authority, and from a trusted certificate without the
+    timestamping key usage, which must not move the time the signer's chain is checked
+    at.
 - **CMS:**
   - every digest and signature algorithm above, with BER outer encodings;
   - certificates missing or given separately;
@@ -197,15 +205,16 @@ is not a readable PDF.
     revisions.
 - **Fuzzing** of the PDF reader, the object parser, CMS parsing and verification, and the
   whole check.
-- **Mutation testing:** `scripts/mutate.py` has 43 mutants. Each removes or bends one
-  check: byte range, CMS, change categories, DocMDP, repairs, output escaping. All 43 are
-  killed. The first run left 6 alive, each a missing test:
+- **Mutation testing:** `scripts/mutate.py` has 49 mutants. Each removes or bends one
+  check: byte range, CMS, change categories, anchors, DocMDP, timestamp trust, repairs,
+  output escaping. All 49 are killed. The first run left 7 alive, each a missing test:
   - a range that reaches past `%%EOF` into a readable file;
   - a signed revision whose own `/ByteRange` differs from the final one;
   - a content type other than id-data;
   - a content-type attribute that does not match;
   - `/SigFlags` changed;
-  - a signed field locked or moved.
+  - a signed field locked or moved;
+  - a content stream listed in `/Annots` already in the signed revision.
 
 ## What it does not do
 

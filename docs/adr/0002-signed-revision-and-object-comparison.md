@@ -32,6 +32,14 @@ false PAD021 on files DSS reports clean.
     widgets and signature dictionaries.
   - Elsewhere, a reference to an anchor is equal if it names the same object. Where it
     matters, the anchor itself is compared in its own place.
+  - An object is an anchor only if it plays the same parts in both revisions, and an
+    annotation or signature value only if it is a dictionary. Otherwise a later revision
+    could list a rewritten content stream in a page's `/Annots`. The stream would then
+    count as an anchor and be compared by number alone. The first version did that: an
+    automated security review of it pointed at the risk, and a test then showed a content
+    change hidden completely.
+  - A page tree that is too deep, has too many pages, or lists a page twice is reported,
+    not silently cut short.
 - Each change gets a category: content, annotation, form-fill, signing, LTV, metadata, or
   other. Content, form-fill and annotation follow ISO 32000-2 12.8.2.2, where DocMDP's
   levels are defined. PAD026 compares them with the certification level.

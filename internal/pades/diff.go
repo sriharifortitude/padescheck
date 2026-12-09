@@ -83,33 +83,61 @@ func Diff(a, b *pdf.Doc) []Change {
 
 func newDiffer(a, b *pdf.Doc) *differ {
 	df := &differ{a: a, b: b, anchors: map[int]bool{}, memo: map[[2]int]bool{}, pending: map[[2]int]bool{}, seen: map[Change]bool{}}
-	for _, d := range []*pdf.Doc{a, b} {
-		if r, ok := d.Trailer["Root"].(pdf.Ref); ok {
-			df.anchors[r.Num] = true
+	// An object is an anchor only if it plays the same parts in both revisions. Otherwise a
+	// later revision could list, say, the page's content stream in /Annots, and the stream,
+	// rewritten, would then be compared by its object number alone.
+	ka, kb := roles(a), roles(b)
+	for n, k := range ka {
+		if n != 0 && kb[n] == k {
+			df.anchors[n] = true
 		}
-		for _, p := range pages(d) {
-			df.anchors[p.Ref.Num] = true
-			arr, _ := d.R(p.Dict["Annots"]).(pdf.Array)
-			for _, o := range arr {
-				if r, ok := o.(pdf.Ref); ok {
-					df.anchors[r.Num] = true
-				}
-			}
-		}
-		for _, f := range fields(d) {
-			df.anchors[f.Ref.Num] = true
-			for _, w := range f.Widgets {
-				df.anchors[w.Ref.Num] = true
-			}
-			if f.isSig() {
-				if r, ok := f.value().(pdf.Ref); ok {
-					df.anchors[r.Num] = true
+	}
+	return df
+}
+
+// The parts an object can play, for anchors.
+const (
+	roleRoot = 1 << iota
+	rolePage
+	roleAnnot
+	roleField
+	roleWidget
+	roleSig
+)
+
+// roles returns the parts each object plays in d: the catalog, pages, annotations (which
+// must be dictionaries), form fields and widgets, and signature values (dictionaries).
+func roles(d *pdf.Doc) map[int]int {
+	m := map[int]int{}
+	if r, ok := d.Trailer["Root"].(pdf.Ref); ok {
+		m[r.Num] |= roleRoot
+	}
+	for _, p := range pages(d) {
+		m[p.Ref.Num] |= rolePage
+		arr, _ := d.R(p.Dict["Annots"]).(pdf.Array)
+		for _, o := range arr {
+			if r, ok := o.(pdf.Ref); ok {
+				if _, isDict := d.R(r).(pdf.Dict); isDict {
+					m[r.Num] |= roleAnnot
 				}
 			}
 		}
 	}
-	delete(df.anchors, 0)
-	return df
+	for _, f := range fields(d) {
+		m[f.Ref.Num] |= roleField
+		for _, w := range f.Widgets {
+			m[w.Ref.Num] |= roleWidget
+		}
+		if f.isSig() {
+			if r, ok := f.value().(pdf.Ref); ok {
+				if _, isDict := d.R(r).(pdf.Dict); isDict {
+					m[r.Num] |= roleSig
+				}
+			}
+		}
+	}
+	delete(m, 0)
+	return m
 }
 
 func (df *differ) add(c Category, where string) {
@@ -340,7 +368,17 @@ func (df *differ) names(x, y pdf.Object) {
 }
 
 func (df *differ) pages() {
-	pa, pb := pages(df.a), pages(df.b)
+	pa, skippedA := pageTree(df.a)
+	pb, skippedB := pageTree(df.b)
+	before := map[string]bool{}
+	for _, w := range skippedA {
+		before[w] = true
+	}
+	for _, w := range skippedB {
+		if !before[w] {
+			df.add(Other, w)
+		}
+	}
 	byRef := map[int]int{}
 	for i, p := range pa {
 		if p.Ref.Num != 0 {

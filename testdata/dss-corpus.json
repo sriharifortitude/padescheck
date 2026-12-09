@@ -382,7 +382,7 @@
       "note": "agrees with PAdESWithEofSignatureTest: the byte range is unusable (PAD001)"
     },
     "dss-pades/src/test/resources/validation/pdf-removed-pages.pdf": {
-      "result": "IV[PAD012,PAD020,PAD023]",
+      "result": "IV[PAD012,PAD020,PAD023,PAD024]",
       "note": "agrees with PAdESWithRemovedPagesTest: pages removed after signing (PAD020)"
     },
     "dss-pades/src/test/resources/validation/pdf-self-issued-ocsp.pdf": {
